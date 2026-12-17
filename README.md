@@ -190,29 +190,40 @@ The following techniques are **reported as mappings in the engagement report**. 
 | Initial Access | [T1598.004](https://attack.mitre.org/techniques/T1598/004/) | Phishing for Information: Spearphishing Voice | Paper-only vishing design, as described |
 | Credential Access / Objective | [T1078](https://attack.mitre.org/techniques/T1078/) | Valid Accounts | Simulated submission measurement; no real-account use is in scope |
 
-## Project Evolution and Changelog
+## Project Findings, NVD Context, and Remediation
 
-The repository history contains four commits and no version tags. The timeline below reflects Git history, not software releases.
+This repository documents a **synthetic, loopback-only social-engineering assessment**. The findings below are observations from the engagement reports, not evidence that a real organization or public system was assessed.
 
-```mermaid
-timeline
-    title Repository history
-    2026-12-06 : 1f847a4 Initial commit
-              : Add CC0 license
-    2026-12-10 : 9b9314a Upload ZIP containing archived daily reports
-    2026-12-15 : 33fbe20 Add comprehensive and final project reports
-              : Add executive report and remediation matrix
-    2026-12-17 : 842850f Add daily reports and data destruction record
-```
+### Main findings and how to address them
 
-| Commit | Date | Change |
+| Finding | Why it matters | Recommended response |
 |---|---|---|
-| `1f847a4` | 2026-12-06 | Initial commit; added `LICENSE`. |
-| `9b9314a` | 2026-12-10 | Added `repo (2).zip`, an archive of daily report documents. |
-| `33fbe20` | 2026-12-15 | Added the comprehensive and final project reports, `executive-report.md`, and `remediation.md`. |
-| `842850f` | 2026-12-17 | Added the checked-in daily Word reports and `data-destruction.md`. |
+| Publicly exposed backup/configuration files, Git history, and JavaScript source maps | May disclose credentials, password hashes, internal routes, repository history, and implementation details. | Remove these artifacts from public web roots; rotate every exposed credential or token; block backup and `.git` paths at the web server; scan build artifacts and deployments for secrets and unintended files. |
+| Debug credentials, internal monitoring data, and detailed response headers | Can reveal privileged access paths, internal network structure, software versions, and operational details useful in targeted attacks. | Remove debug credentials and endpoints from production; rotate exposed secrets; place monitoring behind authenticated internal access; minimize server and application headers. |
+| Document metadata and predictable staff email patterns | Can expose staff identities, privileged roles, tools, and naming conventions that make impersonation more convincing. | Strip metadata before publication; limit public staff contact details; review published documents and remove stale accounts and unnecessary identifiers. |
+| Simulated phishing credential submissions | The reports record 9/60 submissions (15.0%) for one modeled lure and 10/60 (16.7%) for another. The difference was not statistically significant (`p = 0.8025`), so neither lure was shown to be more effective. | Use phishing-resistant MFA such as FIDO2/WebAuthn, require independent verification for payment or vendor-account changes, and use recurring awareness exercises with clear safeguards and follow-up coaching. |
 
-There are no semantic versions or release tags in the repository. **Version:** [TODO: add detail if releases are created].
+### NVD context: a conditional PHP vulnerability match
+
+The report records a `PHP/7.4.29` response header. The [NVD entry for CVE-2022-31625](https://nvd.nist.gov/vuln/detail/CVE-2022-31625) lists PHP 7.4 releases before 7.4.30 as affected **when the PostgreSQL extension is used** and invalid parameters are supplied to parameterized queries. PHP 7.4.29 is within that version range, and the report also describes a PostgreSQL backend. However, the available report does not establish that the affected extension and vulnerable code path were enabled or reachable. Treat this as a **potential applicability to verify**, not as a confirmed exploited CVE or a vulnerability proven by the simulation.
+
+To resolve it, verify the deployed PHP build, loaded PostgreSQL extension, and relevant query paths against the NVD record; then upgrade to a supported, patched PHP release, update associated extensions, and test the application. Separately, exposed backups, Git metadata, source maps, debug material, and document metadata are configuration and information-disclosure findings; they should not be assigned CVE identifiers unless a specific affected product and applicable NVD record are established.
+
+### Tools and method documented in the reports
+
+The reports describe a local Docker-based lab with GoPhish for simulated campaign delivery and MailHog as a local mail sink. HTTP responses were reviewed with `curl`; `exiftool` was used to inspect document metadata; `theHarvester` was used for a documented baseline check; and Python utilities were described for synthetic reconnaissance, identifier redaction, and aggregate funnel analysis. Graphviz was used for report diagrams. The campaign was described as loopback-only, with synthetic personas and fake inputs.
+
+These are tools and methods **reported in the documents**, not runnable components supplied here. The repository does not include the Docker configuration, scripts, campaign exports, or raw analysis data needed to reproduce the assessment.
+
+### Limitations and drawbacks
+
+- The target and personas were synthetic, and the reports describe a controlled lab; results should not be generalized to real organizations or users.
+- The 15.0% and 16.7% rates come from modeled cohorts of 60 per arm. The report's live verification involved only five personas per campaign, which is too small to establish general effectiveness.
+- The modeled comparison found no statistically significant difference between the two lures; it does not identify a winning message or demonstrate that any remediation has been validated.
+- The documents describe findings and tools, but essential implementation artifacts and data are absent, so another reader cannot independently reproduce the tests or verify every reported result.
+- The PHP/NVD match is conditional on the affected extension and code path; the report does not provide enough evidence to confirm that condition.
+
+For finding-by-finding operational controls, see [remediation.md](remediation.md). For the engagement's scope, methods, and detailed reported evidence, see [executive-report.md](executive-report.md).
 
 ## Installation and Setup
 
